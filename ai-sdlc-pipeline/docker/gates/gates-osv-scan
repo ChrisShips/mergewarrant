@@ -1,0 +1,33 @@
+#!/bin/sh
+# Audit the packages really installed in the sandbox virtualenv against the
+# vulnerability snapshot in this image. Prints OSV JSON on stdout.
+#
+# `python -I` keeps the mounted workspace off sys.path: a generated pip.py or
+# json.py must not be able to answer for the scanner.
+set -eu
+
+frozen=$(mktemp)
+lock=$(mktemp)
+found=0
+for site in .venv/lib/python*/site-packages; do
+  [ -d "$site" ] || continue
+  found=1
+  python -I -m pip freeze --path "$site" --exclude-editable >> "$frozen"
+done
+
+if [ "$found" -eq 0 ]; then
+  if [ -e pyproject.toml ] || [ -e requirements.txt ] || [ -e requirements-dev.txt ]; then
+    echo "dependencies are declared but no .venv was provisioned to audit" >&2
+    exit 3
+  fi
+  echo '{"results": []}'
+  exit 0
+fi
+
+echo "vulnerability database snapshot: $(cat /opt/gates/osv-db/BUILT_AT)" >&2
+sed -n '/^[A-Za-z0-9._-]*==/p' "$frozen" > "$lock"
+if [ ! -s "$lock" ]; then
+  echo '{"results": []}'
+  exit 0
+fi
+exec osv-scanner scan source --offline --format json --lockfile "requirements.txt:$lock"

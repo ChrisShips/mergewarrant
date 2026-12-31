@@ -1,0 +1,90 @@
+# Offline Python ruleset for the gate image. Written for this project, so it can
+# be shipped under the repository licence. It covers a small set of high-signal
+# mistakes; it is not a replacement for the Semgrep registry.
+rules:
+  - id: python-eval-exec
+    languages: [python]
+    severity: ERROR
+    message: Evaluating dynamic code allows arbitrary code execution.
+    patterns:
+      - pattern-either:
+          - pattern: eval(...)
+          - pattern: exec(...)
+      - pattern-not: eval("...")
+      - pattern-not: exec("...")
+
+  - id: python-subprocess-shell
+    languages: [python]
+    severity: ERROR
+    message: shell=True with a non-constant command allows command injection.
+    patterns:
+      - pattern: subprocess.$FUNC($CMD, ..., shell=True, ...)
+      - pattern-not: subprocess.$FUNC("...", ..., shell=True, ...)
+
+  - id: python-os-system
+    languages: [python]
+    severity: ERROR
+    message: os.system/os.popen with a non-constant command allows command injection.
+    patterns:
+      - pattern-either:
+          - pattern: os.system($CMD)
+          - pattern: os.popen($CMD, ...)
+      - pattern-not: os.system("...")
+      - pattern-not: os.popen("...", ...)
+
+  - id: python-unsafe-deserialization
+    languages: [python]
+    severity: ERROR
+    message: Deserializing untrusted data with this function can execute code.
+    pattern-either:
+      - pattern: pickle.load(...)
+      - pattern: pickle.loads(...)
+      - pattern: marshal.load(...)
+      - pattern: marshal.loads(...)
+      - pattern: shelve.open(...)
+
+  - id: python-unsafe-yaml-load
+    languages: [python]
+    severity: ERROR
+    message: yaml.load without a safe loader can construct arbitrary objects.
+    patterns:
+      - pattern: yaml.load(...)
+      - pattern-not: yaml.load(..., Loader=yaml.SafeLoader, ...)
+      - pattern-not: yaml.load(..., Loader=yaml.CSafeLoader, ...)
+      - pattern-not: yaml.load($DATA, yaml.SafeLoader)
+
+  - id: python-sql-string-building
+    languages: [python]
+    severity: ERROR
+    message: Build SQL with bound parameters, not string formatting.
+    pattern-either:
+      - pattern: $DB.execute(f"...{$VALUE}...", ...)
+      - pattern: $DB.execute("..." % $VALUE, ...)
+      - pattern: $DB.execute("...".format(...), ...)
+      - pattern: $DB.execute("..." + $VALUE, ...)
+
+  - id: python-tls-verification-disabled
+    languages: [python]
+    severity: ERROR
+    message: TLS certificate verification is disabled.
+    pattern-either:
+      - pattern: requests.$FUNC(..., verify=False, ...)
+      - pattern: httpx.$FUNC(..., verify=False, ...)
+      - pattern: ssl._create_unverified_context(...)
+
+  - id: python-insecure-tempfile
+    languages: [python]
+    severity: ERROR
+    message: tempfile.mktemp is race-prone; use NamedTemporaryFile or mkstemp.
+    pattern: tempfile.mktemp(...)
+
+  - id: python-tar-extract-unfiltered
+    languages: [python]
+    severity: ERROR
+    message: Extract archives with filter="data" to block path traversal.
+    patterns:
+      - pattern: $TAR.extractall(...)
+      - pattern-not: $TAR.extractall(..., filter="data", ...)
+      - pattern-inside: |
+          import tarfile
+          ...

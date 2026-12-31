@@ -1,0 +1,12 @@
+title = "MergeWarrant gate rules"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Installed dependencies and pipeline runtime files, not code under review"
+paths = [
+  '''(^|/)\.venv/''',
+  '''(^|/)\.pipeline-artifacts/''',
+  '''(^|/)\.(pytest|mypy|ruff)_cache/''',
+]

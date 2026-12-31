@@ -1,0 +1,61 @@
+# Python bytecode and caches
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Python packaging / build artifacts
+build/
+dist/
+site/
+.eggs/
+*.egg
+*.egg-info/
+pip-wheel-metadata/
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# Test, coverage, and type-checker caches
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+.hypothesis/
+.tox/
+.nox/
+
+# Node (console/web)
+node_modules/
+*.tsbuildinfo
+
+# Tooling state
+.python-version
+.ipynb_checkpoints/
+
+# IDE / editor files
+.idea/
+.vscode/
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+.Spotlight-V100
+.Trashes
+
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+
+# Raw benchmark logs (summary.md and results.csv are published)
+bench/results/logs/
+
+# Pipeline runtime state (ledger, evidence artifacts, sandboxes)
+.pipeline/

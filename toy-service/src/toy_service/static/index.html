@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="toy-service 任务演示界面" />
+    <title>toy-service · 任务工作台</title>
+    <link rel="stylesheet" href="/assets/app.css" />
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="hero">
+        <div>
+          <span class="eyebrow">MERGEWARRANT TARGET APPLICATION</span>
+          <h1>任务工作台</h1>
+          <p>这里展示当前检出版本的真实 API 行为。流水线加入分页后，控制区会自动启用。</p>
+        </div>
+        <div class="health-pill"><span></span> toy-service 在线</div>
+      </header>
+
+      <main class="workspace">
+        <section class="composer panel" aria-labelledby="composer-title">
+          <div class="section-heading">
+            <div>
+              <span class="eyebrow">NEW TASK</span>
+              <h2 id="composer-title">创建任务</h2>
+            </div>
+            <button id="seedButton" class="button button-ghost" type="button">生成 12 条演示数据</button>
+          </div>
+          <form id="taskForm">
+            <label>
+              标题
+              <input id="titleInput" name="title" maxlength="200" placeholder="例如：补充发布说明" required />
+            </label>
+            <label>
+              描述
+              <textarea id="bodyInput" name="body" rows="3" placeholder="写下可验证的任务内容" required></textarea>
+            </label>
+            <div class="form-actions">
+              <span id="formStatus" class="muted" role="status"></span>
+              <button class="button button-primary" type="submit">创建任务</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="tasks panel" aria-labelledby="tasks-title">
+          <div class="section-heading task-heading">
+            <div>
+              <span class="eyebrow">LIVE API VIEW</span>
+              <h2 id="tasks-title">任务列表</h2>
+            </div>
+            <button id="refreshButton" class="icon-button" type="button" aria-label="刷新任务列表">↻</button>
+          </div>
+
+          <div id="paginationNotice" class="notice" role="status">正在读取 API 能力…</div>
+
+          <div id="taskList" class="task-list" aria-live="polite"></div>
+
+          <div class="pagination" aria-label="任务分页">
+            <label>
+              每页
+              <select id="pageSize">
+                <option value="5">5</option>
+                <option value="10">10</option>
+                <option value="20">20</option>
+              </select>
+            </label>
+            <span id="pageSummary" class="page-summary">—</span>
+            <div class="page-buttons">
+              <button id="prevButton" class="button button-ghost" type="button">上一页</button>
+              <button id="nextButton" class="button button-ghost" type="button">下一页</button>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+    <script src="/assets/app.js" defer></script>
+  </body>
+</html>
